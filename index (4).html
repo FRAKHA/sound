@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harum Manis - Tubuh Yang Padam Tersulut</title>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --accent: #ff5500;
+            --bg: #0f0f0f;
+            --card: #1a1a1a;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .player-container {
+            background: var(--card);
+            padding: 2.5rem;
+            border-radius: 30px;
+            text-align: center;
+            width: 320px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+        }
+
+        .album-art {
+            width: 200px;
+            height: 200px;
+            background: #333;
+            border-radius: 50%;
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 5px solid #222;
+            transition: all 0.5s ease;
+        }
+
+        .album-art.playing {
+            animation: spin 8s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        h2 { margin: 0; font-size: 1.2rem; }
+        p { color: #888; font-size: 0.9rem; margin-top: 5px; }
+
+        .controls {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .btn-play {
+            background: var(--accent);
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+        }
+
+        .btn-play:hover { transform: scale(1.1); }
+
+        /* Sembunyikan Widget */
+        #soundcloud-widget { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="player-container">
+    <div class="album-art" id="albumArt">
+        <i class="fas fa-music" style="font-size: 4rem; color: #555;"></i>
+    </div>
+    <h2>Tubuh Yang Padam Tersulut</h2>
+    <p>Harum Manis</p>
+    
+    <div class="controls">
+        <button id="playBtn" class="btn-play"><i class="fas fa-play" id="icon"></i></button>
+    </div>
+</div>
+
+<!-- Widget tersembunyi dengan URL yang sudah di-resolve -->
+<iframe 
+    id="soundcloud-widget" 
+    src="https://w.soundcloud.com/player/?url=https://soundcloud.com/harummanisofficial/tubuh-yang-padam-tersulut&enable_api=true&show_artwork=false"
+    allow="autoplay">
+</iframe>
+
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+    const widget = SC.Widget(document.getElementById('soundcloud-widget'));
+    const playBtn = document.getElementById('playBtn');
+    const icon = document.getElementById('icon');
+    const albumArt = document.getElementById('albumArt');
+
+    playBtn.addEventListener('click', () => {
+        widget.toggle();
+    });
+
+    widget.bind(SC.Widget.Events.PLAY, () => {
+        icon.className = 'fas fa-pause';
+        albumArt.classList.add('playing');
+    });
+
+    widget.bind(SC.Widget.Events.PAUSE, () => {
+        icon.className = 'fas fa-play';
+        albumArt.classList.remove('playing');
+    });
+</script>
+
+</body>
+</html>
