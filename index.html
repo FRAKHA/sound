@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Harum Manis - Tubuh Yang Padam Tersulut</title>
-  <!-- FontAwesome Icon -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <style>
@@ -12,223 +11,269 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background: linear-gradient(135deg, #0f0c20, #15102a);
-      color: #fff;
+      background: #09090b;
+      color: #f4f4f5;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Background Blur Effect */
+    .bg-glow {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: #ff5500;
+      filter: blur(120px);
+      opacity: 0.25;
+      border-radius: 50%;
+      z-index: 0;
     }
 
     .player-card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
-      padding: 30px;
+      position: relative;
+      z-index: 1;
+      background: rgba(24, 24, 27, 0.7);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 28px;
+      padding: 32px;
       width: 340px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
     }
 
-    .album-art {
-      width: 190px;
-      height: 190px;
-      margin: 0 auto 20px;
-      border-radius: 50%;
+    .track-artwork {
+      width: 100%;
+      height: 240px;
+      border-radius: 20px;
       overflow: hidden;
-      border: 4px solid #ff5500;
-      box-shadow: 0 10px 25px rgba(255, 85, 0, 0.3);
-      transition: transform 0.5s ease;
-    }
-
-    /* Efek piringan hitam berputar saat lagu dimainkan */
-    .album-art.playing {
-      animation: rotate 10s linear infinite;
-    }
-
-    @keyframes rotate {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .album-art img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .song-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .artist-name {
-      font-size: 0.85rem;
-      color: #aaa;
-      margin-bottom: 20px;
-    }
-
-    /* Progress Bar */
-    .progress-container {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      height: 6px;
-      width: 100%;
-      margin-bottom: 10px;
-      cursor: pointer;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
       position: relative;
     }
 
-    .progress-bar {
-      background: #ff5500;
-      border-radius: 10px;
+    .track-artwork img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+
+    .track-artwork.playing img {
+      transform: scale(1.05);
+    }
+
+    .track-details {
+      margin-bottom: 20px;
+    }
+
+    .track-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 0.9rem;
+      color: #a1a1aa;
+      font-weight: 500;
+    }
+
+    /* Waveform / Progress Slider */
+    .timeline-container {
+      margin-bottom: 20px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
       height: 100%;
       width: 0%;
+      background: linear-gradient(90deg, #ff5500, #ff7733);
+      border-radius: 99px;
       transition: width 0.1s linear;
     }
 
-    .time-info {
+    .time-stamps {
       display: flex;
       justify-content: space-between;
       font-size: 0.75rem;
-      color: #888;
-      margin-bottom: 20px;
+      color: #71717a;
+      margin-top: 8px;
+      font-weight: 600;
     }
 
     /* Controls */
     .controls {
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
-      gap: 20px;
+      padding: 0 10px;
     }
 
-    .btn {
+    .btn-action {
       background: none;
       border: none;
-      color: #fff;
-      font-size: 1.3rem;
+      color: #a1a1aa;
+      font-size: 1.2rem;
       cursor: pointer;
       transition: color 0.2s, transform 0.2s;
     }
 
-    .btn:hover {
-      color: #ff5500;
+    .btn-action:hover {
+      color: #fff;
       transform: scale(1.1);
     }
 
-    .btn-play {
+    .btn-play-main {
       background: #ff5500;
-      width: 60px;
-      height: 60px;
+      color: #fff;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
       font-size: 1.4rem;
-      box-shadow: 0 4px 15px rgba(255, 85, 0, 0.4);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 85, 0, 0.4);
+      transition: all 0.3s ease;
     }
 
-    .btn-play:hover {
-      background: #ff7733;
-      color: #fff;
-      transform: scale(1.08);
+    .btn-play-main:hover {
+      background: #ff661a;
+      transform: scale(1.06);
+      box-shadow: 0 12px 30px rgba(255, 85, 0, 0.6);
+    }
+
+    .status-badge {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
   </style>
 </head>
 <body>
 
+  <div class="bg-glow"></div>
+
   <div class="player-card">
-    <!-- Album Cover -->
-    <div class="album-art" id="albumArt">
-      <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=400" alt="Cover Album">
+    <div class="track-artwork" id="artwork">
+      <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=500" alt="Cover Album">
     </div>
 
-    <!-- Song Information -->
-    <div class="song-title">Tubuh Yang Padam Tersulut</div>
-    <div class="artist-name">Harum Manis</div>
-
-    <!-- Audio Element -->
-    <audio id="audioPlayer" src="harum_manis.mp3"></audio>
-
-    <!-- Progress Bar -->
-    <div class="progress-container" id="progressContainer">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
-    <div class="time-info">
-      <span id="currentTime">0:00</span>
-      <span id="duration">0:00</span>
+    <div class="track-details">
+      <div class="track-title">Tubuh Yang Padam Tersulut</div>
+      <div class="track-artist">Harum Manis</div>
     </div>
 
-    <!-- Playback Controls -->
+    <audio id="mainAudio" src="./harum_manis.mp3" preload="metadata"></audio>
+
+    <div class="timeline-container">
+      <div class="progress-bar-wrap" id="progressWrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="time-stamps">
+        <span id="currTime">00:00</span>
+        <span id="durTime">00:00</span>
+      </div>
+    </div>
+
     <div class="controls">
-      <button class="btn" id="prevBtn"><i class="fas fa-step-backward"></i></button>
-      <button class="btn btn-play" id="playBtn">
+      <button class="btn-action"><i class="fas fa-random"></i></button>
+      <button class="btn-action"><i class="fas fa-step-backward"></i></button>
+      
+      <button class="btn-play-main" id="playToggle">
         <i class="fas fa-play" id="playIcon"></i>
       </button>
-      <button class="btn" id="nextBtn"><i class="fas fa-step-forward"></i></button>
+      
+      <button class="btn-action"><i class="fas fa-step-forward"></i></button>
+      <button class="btn-action"><i class="fas fa-redo"></i></button>
     </div>
+
+    <div class="status-badge" id="statusMsg">Siap memutar lagu</div>
   </div>
 
   <script>
-    const audio = document.getElementById('audioPlayer');
-    const playBtn = document.getElementById('playBtn');
+    const audio = document.getElementById('mainAudio');
+    const playToggle = document.getElementById('playToggle');
     const playIcon = document.getElementById('playIcon');
-    const albumArt = document.getElementById('albumArt');
-    const progressBar = document.getElementById('progressBar');
-    const progressContainer = document.getElementById('progressContainer');
-    const currentTimeEl = document.getElementById('currentTime');
-    const durationEl = document.getElementById('duration');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const currTime = document.getElementById('currTime');
+    const durTime = document.getElementById('durTime');
+    const artwork = document.getElementById('artwork');
+    const statusMsg = document.getElementById('statusMsg');
 
-    // Toggle Play & Pause
-    playBtn.addEventListener('click', () => {
+    // Fungsi Play / Pause
+    playToggle.addEventListener('click', () => {
       if (audio.paused) {
-        audio.play();
+        audio.play().then(() => {
+          statusMsg.textContent = "Sedang Memutar...";
+        }).catch(error => {
+          console.error("Gagal memutar audio:", error);
+          statusMsg.textContent = "Error: File 'harum_manis.mp3' tidak ditemukan!";
+          statusMsg.style.color = "#ff4d4d";
+        });
       } else {
         audio.pause();
+        statusMsg.textContent = "Diberhentikan (Pause)";
       }
     });
 
-    // Ketika audio dimainkan
+    // Event Listener Audio
     audio.addEventListener('play', () => {
       playIcon.className = 'fas fa-pause';
-      albumArt.classList.add('playing');
+      artwork.classList.add('playing');
     });
 
-    // Ketika audio di-pause
     audio.addEventListener('pause', () => {
       playIcon.className = 'fas fa-play';
-      albumArt.classList.remove('playing');
+      artwork.classList.remove('playing');
     });
 
-    // Update Progress Bar & Waktu
-    audio.addEventListener('timeupdate', (e) => {
-      const { currentTime, duration } = e.target;
-      if (isNaN(duration)) return;
+    // Update Waktu & Slider saat lagu berputar
+    audio.addEventListener('timeupdate', () => {
+      const { currentTime, duration } = audio;
+      if (!isNaN(duration)) {
+        // Update persentase bar
+        const pct = (currentTime / duration) * 100;
+        progressFill.style.width = `${pct}%`;
 
-      // Persentase Progress Bar
-      const progressPercent = (currentTime / duration) * 100;
-      progressBar.style.width = `${progressPercent}%`;
-
-      // Format menit dan detik
-      const currentMin = Math.floor(currentTime / 60);
-      const currentSec = Math.floor(currentTime % 60);
-      currentTimeEl.textContent = `${currentMin}:${currentSec < 10 ? '0' : ''}${currentSec}`;
-
-      const durationMin = Math.floor(duration / 60);
-      const durationSec = Math.floor(duration % 60);
-      durationEl.textContent = `${durationMin}:${durationSec < 10 ? '0' : ''}${durationSec}`;
+        // Format waktu
+        currTime.textContent = formatTime(currentTime);
+        durTime.textContent = formatTime(duration);
+      }
     });
 
-    // Geser Waktu Lagu Klik pada Progress Bar
-    progressContainer.addEventListener('click', (e) => {
-      const width = progressContainer.clientWidth;
+    // Geser durasi saat bar diklik
+    progressWrap.addEventListener('click', (e) => {
+      const width = progressWrap.clientWidth;
       const clickX = e.offsetX;
       const duration = audio.duration;
       if (!isNaN(duration)) {
@@ -236,12 +281,20 @@
       }
     });
 
-    // Ketika lagu selesai
+    // Format detik ke MM:SS
+    function formatTime(seconds) {
+      const min = Math.floor(seconds / 60);
+      const sec = Math.floor(seconds % 60);
+      return `${min < 10 ? '0' : ''}${min}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    // Event ketika audio selesai
     audio.addEventListener('ended', () => {
       playIcon.className = 'fas fa-play';
-      albumArt.classList.remove('playing');
-      progressBar.style.width = '0%';
-      currentTimeEl.textContent = '0:00';
+      artwork.classList.remove('playing');
+      progressFill.style.width = '0%';
+      currTime.textContent = '00:00';
+      statusMsg.textContent = "Lagu Selesai";
     });
   </script>
 
