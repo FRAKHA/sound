@@ -5,543 +5,143 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Untukmu — Harum Manis</title>
   
-  <!-- Fonts & FontAwesome Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: #0b0b0c; color: #e4e4e7; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .container { width: 100%; max-width: 440px; }
+
+    /* Input & Output Screen */
+    .input-screen { background: #121215; border: 1px solid #333; border-radius: 20px; padding: 40px; text-align: center; }
+    .label-title { font-size: 1.5rem; margin-bottom: 20px; color: #fff; }
+    input { width: 100%; padding: 14px; background: #18181b; border: 1px solid #444; border-radius: 12px; color: white; margin-bottom: 15px; outline: none; }
+    button { width: 100%; padding: 14px; background: #ffffff; color: black; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .hidden { display: none; }
+    .output-screen { display: none; }
+    .output-screen.active { display: block; animation: fadeIn 1s ease-out; }
+
+    /* Stage */
+    .stage { position: relative; height: 220px; background: #121215; border-radius: 20px; margin-bottom: 20px; overflow: hidden; border: 1px solid #333; }
+    
+    .char-container { 
+      position: absolute; bottom: 15px; width: 120px; height: 160px; left: -130px; 
+      animation: moveChar 60s cubic-bezier(0.4, 0, 0.2, 1) infinite; 
     }
 
-    body {
-      background-color: #0b0b0c;
-      color: #e4e4e7;
-      font-family: 'Inter', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+    @keyframes moveChar {
+      0% { left: -130px; }
+      25% { left: 38%; } 
+      30% { left: 38%; }
+      65% { left: 38%; } 
+      70% { left: 38%; } 
+      95% { left: 120%; } 
+      100% { left: 120%; }
     }
 
-    /* Container Utama */
-    .container {
-      width: 100%;
-      max-width: 440px;
-      position: relative;
-    }
+    /* Animasi Luwes */
+    .body-group { transform-origin: bottom center; animation: bodyBob 0.6s ease-in-out infinite alternate; }
+    @keyframes bodyBob { 0% { transform: translateY(0px) rotate(-1deg); } 100% { transform: translateY(-4px) rotate(1deg); } }
 
-    /* --- SCREEN 1: INPUT NAMA --- */
-    .input-screen {
-      background: #121215;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 40px 32px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    /* Kaki Menghadap Kanan (Arah Jalan) */
+    .leg-left { transform-origin: 43px 92px; animation: walkLegLeft 0.6s ease-in-out infinite alternate; }
+    .leg-right { transform-origin: 57px 92px; animation: walkLegRight 0.6s ease-in-out infinite alternate; }
+    
+    @keyframes walkLegLeft { 0% { transform: rotate(-20deg); } 100% { transform: rotate(30deg); } }
+    @keyframes walkLegRight { 0% { transform: rotate(30deg); } 100% { transform: rotate(-20deg); } }
 
-    .input-screen.hidden {
-      opacity: 0;
-      transform: translateY(-12px) scale(0.98);
-      pointer-events: none;
-      display: none;
-    }
+    .wave-arm { transform-origin: 32px 55px; animation: waveHandSmooth 1.4s ease-in-out infinite alternate; }
+    @keyframes waveHandSmooth { 0% { transform: rotate(5deg); } 50% { transform: rotate(-40deg); } 100% { transform: rotate(-15deg); } }
+    .flower-group { transform-origin: 76px 72px; animation: flowerSway 1.2s ease-in-out infinite alternate; }
+    @keyframes flowerSway { 0% { transform: rotate(-3deg); } 100% { transform: rotate(5deg); } }
+    .speech-bubble { opacity: 0; transform: scale(0.6); transform-origin: bottom center; animation: popBubble 60s ease-in-out infinite; }
+    @keyframes popBubble { 0%, 27% { opacity: 0; transform: scale(0.6) translateY(10px); } 32%, 62% { opacity: 1; transform: scale(1) translateY(0px); } 66%, 100% { opacity: 0; transform: scale(0.6) translateY(10px); } }
 
-    .label-title {
-      font-family: 'Newsreader', serif;
-      font-size: 1.85rem;
-      font-weight: 400;
-      color: #ffffff;
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-    }
-
-    .label-sub {
-      font-size: 0.875rem;
-      color: #71717a;
-      margin-bottom: 28px;
-      font-weight: 300;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 14px 16px;
-      background: #18181b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      color: #ffffff;
-      outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-      font-family: inherit;
-    }
-
-    input[type="text"]::placeholder {
-      color: #52525b;
-    }
-
-    input[type="text"]:focus {
-      border-color: #ff5500;
-      box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.15);
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 14px;
-      background: #ffffff;
-      color: #09090b;
-      border: none;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-
-    .btn-submit:hover {
-      background: #f4f4f5;
-      transform: translateY(-1px);
-    }
-
-    /* --- SCREEN 2: OUTPUT & AUDIO PLAYER --- */
-    .output-screen {
-      display: none;
-      opacity: 0;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-
-    .output-screen.active {
-      display: flex;
-      opacity: 1;
-      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Top Bar Player Controls */
-    .top-audio-bar {
-      width: 100%;
-      background: rgba(24, 24, 27, 0.8);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 12px 18px;
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-    }
-
-    .btn-play-toggle {
-      background: #ff5500;
-      color: #ffffff;
-      border: none;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 1rem;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.2s ease, background-color 0.2s ease;
-      box-shadow: 0 4px 12px rgba(255, 85, 0, 0.3);
-    }
-
-    .btn-play-toggle:hover {
-      transform: scale(1.06);
-      background: #ff661a;
-    }
-
-    .audio-info-wrap {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .audio-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .track-title {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: #e4e4e7;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 180px;
-    }
-
-    .time-display {
-      font-size: 0.725rem;
-      color: #71717a;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-bar-bg {
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ff5500, #ff8800);
-      border-radius: 99px;
-      transition: width 0.1s linear;
-    }
-
-    /* --- ANIMASI BUNGA BOTANIKAL (SVG) --- */
-    .flower-stage {
-      position: relative;
-      width: 100%;
-      height: 240px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .botanical-svg {
-      width: 260px;
-      height: 240px;
-      overflow: visible;
-      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
-      animation: ambientSway 6s ease-in-out infinite alternate;
-    }
-
-    /* Path Animation Classes */
-    .stem {
-      stroke-dasharray: 400;
-      stroke-dashoffset: 400;
-      animation: growStem 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
-
-    .leaf-path {
-      opacity: 0;
-      transform-origin: center;
-      animation: bloomPetal 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    .petal {
-      opacity: 0;
-      transform-origin: center;
-      animation: bloomPetal 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* Staggered Delay untuk Kelopak & Daun */
-    .delay-1 { animation-delay: 0.6s; }
-    .delay-2 { animation-delay: 0.9s; }
-    .delay-3 { animation-delay: 1.2s; }
-    .delay-4 { animation-delay: 1.5s; }
-
-    /* Floating Particles Effect */
-    .particle {
-      position: absolute;
-      background: radial-gradient(circle, #ffaa00 0%, rgba(255, 85, 0, 0) 70%);
-      border-radius: 50%;
-      pointer-events: none;
-      opacity: 0;
-      animation: floatParticle 5s ease-in-out infinite;
-    }
-
-    .p1 { width: 8px; height: 8px; top: 20%; left: 25%; animation-delay: 0s; }
-    .p2 { width: 12px; height: 12px; top: 40%; right: 20%; animation-delay: 1.5s; }
-    .p3 { width: 6px; height: 6px; top: 70%; left: 30%; animation-delay: 3s; }
-
-    /* Card Pesan Editorial */
-    .message-card {
-      background: #121215;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 32px 28px;
-      width: 100%;
-      text-align: left;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
-    }
-
-    .recipient-name {
-      font-family: 'Newsreader', serif;
-      font-size: 1.6rem;
-      font-weight: 400;
-      color: #ffffff;
-      margin-bottom: 12px;
-      letter-spacing: -0.01em;
-    }
-
-    .divider {
-      width: 32px;
-      height: 2px;
-      background: #ff5500;
-      margin-bottom: 18px;
-      border-radius: 2px;
-    }
-
-    .message-body {
-      font-size: 0.925rem;
-      line-height: 1.75;
-      color: #a1a1aa;
-      font-weight: 300;
-      letter-spacing: 0.01em;
-    }
-
-    /* Keyframes Animation */
-    @keyframes growStem {
-      to { stroke-dashoffset: 0; }
-    }
-
-    @keyframes bloomPetal {
-      0% { opacity: 0; transform: scale(0) rotate(-10deg); }
-      100% { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
-
-    @keyframes ambientSway {
-      0% { transform: rotate(-2deg) translateY(0px); }
-      100% { transform: rotate(2deg) translateY(-6px); }
-    }
-
-    @keyframes floatParticle {
-      0% { opacity: 0; transform: translateY(0) scale(0.8); }
-      50% { opacity: 0.8; transform: translateY(-20px) scale(1.2); }
-      100% { opacity: 0; transform: translateY(-40px) scale(0.8); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   </style>
 </head>
 <body>
 
-  <!-- Hidden Audio Element -->
   <audio id="bgAudio" src="./harum_manis.mp3" preload="auto"></audio>
 
   <div class="container">
-    
-    <!-- Screen 1: Input Nama -->
     <div class="input-screen" id="inputScreen">
-      <h1 class="label-title">Siapa nama panjang anda?</h1>
-      <p class="label-sub">Masukkan nama anda di bawah ini untuk membuka pesan.</p>
-      <div class="form-group">
-        <input type="text" id="nameInput" placeholder="Ketik nama di sini..." autocomplete="off">
-        <button class="btn-submit" onclick="submitName()">Buka Pesan</button>
-      </div>
+      <h1 class="label-title">Siapa nama Anda?</h1>
+      <input type="text" id="nameInput" placeholder="Ketik nama di sini..." autocomplete="off">
+      <button onclick="submitName()">Buka Pesan</button>
     </div>
 
-    <!-- Screen 2: Output Pesan & Bunga -->
     <div class="output-screen" id="outputScreen">
-      
-      <!-- Top Audio Player Bar -->
-      <div class="top-audio-bar">
-        <button class="btn-play-toggle" id="playToggleBtn" onclick="toggleAudio()">
-          <i class="fas fa-pause" id="playIcon"></i>
-        </button>
-        
-        <div class="audio-info-wrap">
-          <div class="audio-meta">
-            <span class="track-title">Harum Manis — Tubuh Yang Padam Tersulut</span>
-            <span class="time-display" id="timeDisplay">00:00 / 00:00</span>
-          </div>
-          <div class="progress-bar-bg" id="progressBarBg" onclick="seekAudio(event)">
-            <div class="progress-bar-fill" id="progressBarFill"></div>
-          </div>
+      <div class="stage">
+        <div class="char-container">
+          <svg viewBox="0 0 120 160" width="120" height="160">
+            <!-- Balon Halo -->
+            <g class="speech-bubble">
+              <rect x="5" y="5" width="55" height="26" rx="8" fill="#ffffff"/>
+              <polygon points="25,31 32,31 22,38" fill="#ffffff"/>
+              <text x="32" y="22" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" fill="#121215" text-anchor="middle">Halo! ✨</text>
+            </g>
+
+            <!-- Kaki Menghadap Kanan (Arah jalan) -->
+            <g class="leg-left">
+              <rect x="40" y="92" width="7" height="28" fill="#1e293b" rx="3.5"/>
+              <ellipse cx="44" cy="119" rx="7" ry="3" fill="#0f172a"/> <!-- cx maju ke kanan -->
+            </g>
+            <g class="leg-right">
+              <rect x="53" y="92" width="7" height="28" fill="#334155" rx="3.5"/>
+              <ellipse cx="57" cy="119" rx="7" ry="3" fill="#0f172a"/> <!-- cx maju ke kanan -->
+            </g>
+
+            <g class="body-group">
+              <!-- Hijab & Badan -->
+              <path d="M50 20 C32 20 30 52 50 52 C70 52 68 20 50 20" fill="#e11d48" /> 
+              <circle cx="50" cy="40" r="11" fill="#ffdbac"/> 
+              <circle cx="46" cy="38" r="1.5" fill="#1e293b"/><circle cx="54" cy="38" r="1.5" fill="#1e293b"/>
+              <path d="M46 44 Q50 47 54 44" stroke="#1e293b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <rect x="38" y="52" width="24" height="42" fill="#ffffff"/> 
+              <rect x="33" y="52" width="11" height="42" fill="#15803d" rx="2"/> 
+              <rect x="56" y="52" width="11" height="42" fill="#15803d" rx="2"/> 
+
+              <!-- Tangan & Bunga -->
+              <g class="wave-arm">
+                <path d="M33 56 L20 44" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="18" cy="42" r="3.5" fill="#ffdbac"/>
+              </g>
+              <g class="flower-group">
+                <path d="M67 56 L76 70" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="76" cy="70" r="3.5" fill="#ffdbac"/>
+                <path d="M76 70 Q82 58 85 43" stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M78 63 Q72 61 75 56 Q80 60 78 63 Z" fill="#22c55e"/>
+                <path d="M82 54 Q88 52 85 47 Q80 51 82 54 Z" fill="#22c55e"/>
+                <g transform="translate(85, 41)">
+                  <path d="M-6 0 C-10 -10 -2 -14 0 -6 C2 -14 10 -10 6 0 C8 6 -8 6 -6 0 Z" fill="#e11d48"/>
+                  <path d="M-4 0 C-7 -7 -1 -10 0 -4 C1 -10 7 -7 4 0 Z" fill="#fb7185"/>
+                  <circle cx="0" cy="-2" r="2" fill="#fef08a"/>
+                </g>
+              </g>
+            </g>
+          </svg>
         </div>
       </div>
-
-      <!-- Stage Bunga Mekar Vector SVG -->
-      <div class="flower-stage">
-        <div class="particle p1"></div>
-        <div class="particle p2"></div>
-        <div class="particle p3"></div>
-
-        <svg class="botanical-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Batang Utama & Dahan -->
-          <path class="stem" d="M100 190 Q95 130 100 80 Q105 50 100 35" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
-          <path class="stem" d="M98 120 Q70 100 55 90" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
-          <path class="stem" d="M101 100 Q130 80 145 70" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
-
-          <!-- Daun - Kiri & Kanan -->
-          <path class="leaf-path delay-1" d="M55 90 C40 85 30 95 45 105 C55 102 58 92 55 90 Z" fill="#15803d"/>
-          <path class="leaf-path delay-2" d="M145 70 C160 65 170 75 155 85 C145 82 142 72 145 70 Z" fill="#15803d"/>
-
-          <!-- Bunga Samping Kiri (Biru Soft) -->
-          <g class="petal delay-2">
-            <circle cx="55" cy="90" r="12" fill="url(#gradBlue)"/>
-            <circle cx="55" cy="90" r="4" fill="#fef08a"/>
-          </g>
-
-          <!-- Bunga Samping Kanan (Merah Soft) -->
-          <g class="petal delay-3">
-            <circle cx="145" cy="70" r="11" fill="url(#gradRed)"/>
-            <circle cx="145" cy="70" r="3.5" fill="#fef08a"/>
-          </g>
-
-          <!-- Bunga Utama Tengah Mekar (Pink & Oranye Warm) -->
-          <g class="petal delay-4">
-            <!-- Kelopak Mekar -->
-            <path d="M100 15 C85 0 70 20 85 35 C95 40 105 40 115 35 C130 20 115 0 100 15 Z" fill="url(#gradMain)" opacity="0.9"/>
-            <circle cx="100" cy="35" r="18" fill="url(#gradMain)"/>
-            <circle cx="88" cy="30" r="12" fill="#f472b6" opacity="0.8"/>
-            <circle cx="112" cy="30" r="12" fill="#fb923c" opacity="0.8"/>
-            <circle cx="100" cy="20" r="12" fill="#fb7185" opacity="0.8"/>
-            <!-- Inti Bunga Cahaya -->
-            <circle cx="100" cy="35" r="6" fill="#fef08a"/>
-          </g>
-
-          <!-- Gradients Definition -->
-          <defs>
-            <linearGradient id="gradMain" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#ff5500"/>
-              <stop offset="100%" stop-color="#ec4899"/>
-            </linearGradient>
-            <linearGradient id="gradBlue" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#1d4ed8"/>
-            </linearGradient>
-            <linearGradient id="gradRed" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f87171"/>
-              <stop offset="100%" stop-color="#dc2626"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-
-      <!-- Card Pesan -->
-      <div class="message-card">
-        <h2 class="recipient-name" id="nameDisplay"></h2>
-        <div class="divider"></div>
-        <p class="message-body">
-          thanks yaa udah mau jadi teman yang bisa ngertiin aku dan mau dengar cerita aku, menurut ku kau terlalu baik tapi gapapaa teruslah berbuat kebaikan, dan ingat kalau ada apa apa atau duniamu sedang kacau ingat kau punya kawan baek aku siap mendengar yapping mu dan segala cerita sedih mu, karna orang baik harus dibuat baik #KAMARMANDIKAMARMANDI
-        </p>
-      </div>
-
+      <div class="message-card"><h2 id="nameDisplay" style="color:white;"></h2><div id="typingText"></div></div>
     </div>
-
   </div>
 
   <script>
-    const bgAudio = document.getElementById('bgAudio');
-    const playToggleBtn = document.getElementById('playToggleBtn');
-    const playIcon = document.getElementById('playIcon');
-    const progressBarFill = document.getElementById('progressBarFill');
-    const timeDisplay = document.getElementById('timeDisplay');
-    const nameInput = document.getElementById('nameInput');
-
-    // Trigger submit saat menekan tombol Enter
-    nameInput.addEventListener('keypress', function(e) {
-      if (e.key === 'Enter') {
-        submitName();
-      }
-    });
-
-    // Fungsi Submit Nama & Autoplay Lagu
+    const fullText = "thanks yaa udah mau jadi teman yang bisa ngertiin aku dan mau dengar cerita aku, menurut ku kau terlalu baik tapi gapapaa teruslah berbuat kebaikan, dan ingat kalau ada apa apa atau duniamu sedang kacau ingat kau punya kawan baek aku siap mendengar yapping mu dan segala cerita sedih mu, karna orang baik harus dibuat baik #KAMARMANDIKAMARMANDI";
     function submitName() {
-      const nameVal = nameInput.value.trim();
-      if (nameVal === "") return;
-
-      document.getElementById('nameDisplay').textContent = nameVal;
-
-      const inputScreen = document.getElementById('inputScreen');
-      const outputScreen = document.getElementById('outputScreen');
-
-      inputScreen.classList.add('hidden');
-
-      setTimeout(() => {
-        outputScreen.classList.add('active');
-        
-        // Autoplay Musik langsung dari interaksi klik user
-        bgAudio.play().then(() => {
-          updatePlayIcon(true);
-        }).catch(err => {
-          console.log("Autoplay terhalang kebijakan browser:", err);
-          updatePlayIcon(false);
-        });
-
-      }, 350);
+      const name = document.getElementById('nameInput').value.trim();
+      if (!name) return;
+      document.getElementById('nameDisplay').innerText = "Halo, " + name + "!";
+      document.getElementById('inputScreen').classList.add('hidden');
+      document.getElementById('outputScreen').classList.add('active');
+      document.getElementById('bgAudio').play();
+      typeWriter(fullText, 0);
     }
-
-    // Toggle Play / Pause Audio
-    function toggleAudio() {
-      if (bgAudio.paused) {
-        bgAudio.play();
-        updatePlayIcon(true);
-      } else {
-        bgAudio.pause();
-        updatePlayIcon(false);
-      }
-    }
-
-    function updatePlayIcon(isPlaying) {
-      if (isPlaying) {
-        playIcon.className = 'fas fa-pause';
-      } else {
-        playIcon.className = 'fas fa-play';
-      }
-    }
-
-    // Update Progress Bar & Format Waktu Realtime
-    bgAudio.addEventListener('timeupdate', () => {
-      const { currentTime, duration } = bgAudio;
-      if (!isNaN(duration) && duration > 0) {
-        const pct = (currentTime / duration) * 100;
-        progressBarFill.style.width = `${pct}%`;
-        timeDisplay.textContent = `${formatTime(currentTime)} / ${formatTime(duration)}`;
-      }
-    });
-
-    // Seek/Lompat Waktu saat Progress Bar Diklik
-    function seekAudio(e) {
-      const progressBarBg = document.getElementById('progressBarBg');
-      const width = progressBarBg.clientWidth;
-      const clickX = e.offsetX;
-      const duration = bgAudio.duration;
-      if (!isNaN(duration)) {
-        bgAudio.currentTime = (clickX / width) * duration;
-      }
-    }
-
-    // Reset ikon saat lagu selesai
-    bgAudio.addEventListener('ended', () => {
-      updatePlayIcon(false);
-      progressBarFill.style.width = '0%';
-    });
-
-    // Helper Format Menit & Detik (MM:SS)
-    function formatTime(seconds) {
-      const min = Math.floor(seconds / 60);
-      const sec = Math.floor(seconds % 60);
-      return `${min < 10 ? '0' : ''}${min}:${sec < 10 ? '0' : ''}${sec}`;
+    function typeWriter(text, i) {
+      if (i < text.length) { document.getElementById("typingText").innerHTML += text.charAt(i); i++; setTimeout(() => typeWriter(text, i), 35); }
     }
   </script>
-
 </body>
 </html>
